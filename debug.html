@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><title>InkPad teszt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;font:18px -apple-system,system-ui,sans-serif;background:#fff;-webkit-user-select:none;user-select:none}
+#pad{position:fixed;inset:0;touch-action:none;background:#f3f1ea}
+#log{position:fixed;left:12px;top:12px;right:12px;background:#fff;border:1px solid #ccc;border-radius:12px;padding:12px;font:15px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:none}
+</style></head><body>
+<div id="pad"></div><div id="log">InkPad v4 teszt – érintsd meg a képernyőt ujjal, majd Pencillel.</div>
+<script>
+const log=document.getElementById('log'), c={}, pad=document.getElementById('pad'); let last='';
+function show(){ log.textContent='InkPad v4 teszt\n'+Object.entries(c).map(([k,v])=>k+': '+v).join('\n')+'\n\nutolsó: '+last; }
+for(const t of ['pointerdown','pointermove','pointerup','pointercancel']) pad.addEventListener(t,e=>{
+  e.preventDefault(); const k=e.pointerType+' '+t; c[k]=(c[k]||0)+1;
+  last=e.pointerType+' '+t+' x'+Math.round(e.clientX)+' y'+Math.round(e.clientY)+' szél'+e.width+' mag'+e.height+' nyomás'+e.pressure.toFixed(2);
+  show(); });
+for(const t of ['touchstart','touchmove','gesturestart']) document.addEventListener(t,e=>{ const k='('+t+')'; c[k]=(c[k]||0)+1; show(); },{passive:true});
+</script></body></html>
