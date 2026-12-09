@@ -108,6 +108,7 @@
   <h2>Notes</h2>
   <button class="primary" id="bNew">+ New note</button>
   <div id="list"></div>
+  <div style="text-align:center;color:var(--mute);font-size:12px;padding-top:8px">InkPad v4</div>
 </aside>
 
 <div id="ov"><img id="ovImg" alt="Exported note"><p>Touch and hold the image, then choose <b>Save to Photos</b> or <b>Share</b>.</p><button id="ovClose">Done</button></div>
@@ -415,7 +416,6 @@ function startPinch(){
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault(); closePop();
   if(e.pointerType==='touch'){
-    if(e.width>110&&e.height>110) return;        // very large contact = palm
     if(penActive&&performance.now()-lastPen<700) return;   // palm while pencil is down
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
     try{cv.setPointerCapture(e.pointerId);}catch(_){}
