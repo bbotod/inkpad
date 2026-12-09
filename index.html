@@ -252,6 +252,7 @@ function toWorld(e){ return [(e.clientX-view.x)/view.s,(e.clientY-view.y)/view.s
 
 let mode=null, drawId=null, penActive=false, sm=.5, anchor=null, holdT=0, eraseAct=null;
 const touches=new Map(); let panId=null, pinch=null;
+let lastPen=0;
 let sel=[], selSet=new Set(), selBox=null, lassoPts=null, selOp=null;
 
 function sizeNow(){ return (SIZES[S.tool]||[6])[S.size[S.tool]||0]; }
@@ -414,15 +415,15 @@ function startPinch(){
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault(); closePop();
   if(e.pointerType==='touch'){
-    if(e.width>38&&e.height>38) return;          // palm
-    if(penActive) return;                        // palm while pencil is down
+    if(e.width>110&&e.height>110) return;        // very large contact = palm
+    if(penActive&&performance.now()-lastPen<700) return;   // palm while pencil is down
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
     try{cv.setPointerCapture(e.pointerId);}catch(_){}
     if(touches.size===2){ if(mode==='draw'||mode==='erase') cancelStroke(); startPinch(); }
     else if(touches.size===1){ if(S.finger) beginStroke(e); else { mode='pan'; panId=e.pointerId; } }
     return;
   }
-  if(e.pointerType==='pen') penActive=true;
+  if(e.pointerType==='pen'){ penActive=true; lastPen=performance.now(); }
   if(mode==='pan'||mode==='pinch'){ mode=null; pinch=null; }
   if(mode) return;
   beginStroke(e); showRing(e);
@@ -430,6 +431,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
   e.preventDefault();
   if(e.pointerType!=='touch') showRing(e);
+  if(e.pointerType==='pen') lastPen=performance.now();
   if(e.pointerId===drawId&&mode&&mode!=='pan'&&mode!=='pinch'){ moveStroke(e); return; }
   if(e.pointerType!=='touch'||!touches.has(e.pointerId)) return;
   const t=touches.get(e.pointerId), dx=e.clientX-t.x, dy=e.clientY-t.y; t.x=e.clientX; t.y=e.clientY;
